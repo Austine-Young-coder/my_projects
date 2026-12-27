@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Austine’s gallery</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #161618;
+      --paper: #e9e8ec;
+      color-scheme: light
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0
+    }
+    
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font: 15px/1.6 "DM Sans", system-ui, sans-serif
+    }
+    
+    canvas {
+      display: block;
+      touch-action: none;
+      cursor: grab
+    }
+    
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 2;
+      display: flex;
+      gap: 18px;
+      padding: calc(14px + env(safe-area-inset-top)) 18px 14px;
+      overflow-x: auto;
+      white-space: nowrap
+    }
+    
+    header b {
+      margin-right: auto
+    }
+    
+    button,
+    a.go {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer
+    }
+    
+    #cap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(26px + env(safe-area-inset-bottom));
+      text-align: center;
+      pointer-events: none;
+      transition: opacity .3s
+    }
+    
+    h1,
+    h2 {
+      font-family: "Bebas Neue", Impact, sans-serif;
+      font-weight: 400;
+      letter-spacing: .02em;
+      line-height: 1
+    }
+    
+    #cap h1 {
+      font-size: 2.2rem
+    }
+    
+    #cap button {
+      pointer-events: auto;
+      text-decoration: underline
+    }
+    
+    #info {
+      position: fixed;
+      right: 6vw;
+      top: 50%;
+      width: min(400px, 38vw);
+      transform: translate(30px, -50%);
+      opacity: 0;
+      visibility: hidden;
+      transition: .45s;
+      z-index: 3
+    }
+    
+    .open #info {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(0, -50%)
+    }
+    
+    .open #cap {
+      opacity: 0;
+      visibility: hidden
+    }
+    
+    h2 {
+      font-size: 3.4rem;
+      margin-bottom: 12px
+    }
+    
+    .go {
+      display: block;
+      text-align: center;
+      background: var(--ink);
+      color: #fff;
+      padding: 13px;
+      margin: 22px 0 10px;
+      text-decoration: none;
+      font-weight: 600
+    }
+    
+    @media(max-width:760px) {
+      #info {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: auto;
+        width: auto;
+        max-height: 52%;
+        overflow: auto;
+        background: var(--paper);
+        padding: 20px 22px calc(20px + env(safe-area-inset-bottom));
+        transform: translateY(30px)
+      }
+      
+      .open #info {
+        transform: none
+      }
+      
+      h2 {
+        font-size: 2.6rem
+      }
+    }
+    
+    #intro {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 16px;
+      padding: 24px;
+      text-align: center;
+      background: rgba(233, 232, 236, .9);
+      backdrop-filter: blur(10px);
+      transition: opacity .8s, visibility .8s
+    }
+    
+    #intro.gone {
+      opacity: 0;
+      visibility: hidden
+    }
+    
+    #photo {
+      width: 150px;
+      height: 190px;
+      border: 9px solid #fff;
+      outline: 6px solid #241d18;
+      box-shadow: 0 24px 40px #0005;
+      background: #2f3b45;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font: 3rem "Bebas Neue", sans-serif;
+      margin-bottom: 8px;
+      overflow: hidden
+    }
+    
+    #photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      grid-area: 1/1
+    }
+    
+    #intro p {
+      max-width: 46ch
+    }
+    
+    #intro .go {
+      border-radius: 40px;
+      padding: 13px 30px;
+      margin: 0
+    }
+    
+    #guide {
+      position: fixed;
+      left: 50%;
+      bottom: 130px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .5s;
+      white-space: nowrap;
+      font-weight: 600;
+      background: #fffd;
+      padding: 14px 22px;
+      border-radius: 18px;
+      z-index: 2
+    }
+    
+    #guide.on {
+      opacity: 1
+    }
+    
+    #guide i {
+      width: 28px;
+      height: 44px;
+      border: 2px solid;
+      border-radius: 16px;
+      position: relative
+    }
+    
+    #guide i:after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: 7px;
+      width: 4px;
+      height: 9px;
+      border-radius: 4px;
+      background: currentColor;
+      animation: wheel 1.4s infinite
+    }
+    
+    @keyframes wheel {
+      to {
+        transform: translateY(16px);
+        opacity: 0
+      }
+    }
+    
+    @media(pointer:coarse) {
+      #guide i {
+        width: 70px;
+        height: 28px;
+        border: 0
+      }
+      
+      #guide i:after {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        left: 44px;
+        top: 1px;
+        animation-name: swipe
+      }
+    }
+    
+    @keyframes swipe {
+      to {
+        transform: translateX(-44px);
+        opacity: 0
+      }
+    }
+    
+    @media(prefers-reduced-motion:reduce) {
+      * {
+        transition: none !important;
+        animation: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="intro">
+    <div id="photo"><span style="grid-area:1/1">NAC</span><img alt="Austine" src="me.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://github.com/Austine-Young-coder.png'}else this.remove()"></div>
+    <h2>Nweze Augustine Chukwuka</h2>
+    <p>I’m Austine, a full-stack developer in Anambra, Nigeria, studying Electronics and Computer Engineering at Nnamdi Azikiwe University. Walk through my work.</p>
+    <button class="go" id="enter">Enter the gallery</button>
+  </div>
+  <div id="guide"><i></i><span></span><small>Click a frame to open it</small></div>
+  <header><b>Austine</b></header>
+  <div id="cap">
+    <h1></h1><button>View project</button>
+  </div>
+  <section id="info" aria-live="polite">
+    <h2></h2>
+    <p></p>
+    <a class="go" target="_blank" rel="noopener"></a>
+    <button class="back">Back to the gallery</button>
+  </section>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // EDIT HERE. url = live link or repo. img = screenshot path, e.g. "shots/schola.png"
+    const GH = "https://github.com/Austine-Young-coder";
+    const P = [
+      { t: "Asap-SOS", c: "#c8362d", d: "An emergency alert app.", url: "https://asap-sos.vercel.app" },
+      { t: "Ausx Engineering site", c: "##ffe76a", d: "A 3D website for Ausx Engineering company", url: "https://a-u-s.tech", img: "img/ausx-tech.jpg" },
+      { t: "AusxPay", c: "#1d4ed8", d: "A mobile app with accessibility features.", url: "" },
+      { t: "Schola", c: "#0f7a4f", d: "A school management platform in the works, with roles for management, IT, bursary, teachers, the Dean of Studies and students.", url: "" },
+      { t: "Anon web app", c: "#5b2a86", d: "The web version of the Anon app, built with React and Next.js. Frontend lead at Algorithm Explorers.", url: "" },
+      { t: "AquaGuard", c: "#08778a", d: "Fish pond water danger detection and early alerts, written up for the IEEE HTB Student Poster Contest.", url: "" },
+      { t: "IEEEXtreme", c: "#d98b0b", d: "3rd place in Nigeria at IEEEXtreme 20.0 (2026) with Team Zikos.", url: "" },
+      { t: "Experience", c: "#7a4a2a", d: "Freelance web developer, React Native intern at Flux Creative Technologies, frontend lead at Algorithm Explorers, industrial trainee at Transmission Company of Nigeria.", url: "" },
+      { t: "GitHub", c: "#2f3b45", d: "Browse my code.", url: GH },
+      { t: "About me", c: "#161618", d: "I’m Nweze Augustine Chukwuka, a full-stack developer in Anambra, Nigeria, studying Electronics and Computer Engineering at Nnamdi Azikiwe University.", url: "" },
+      { t: "Skills", c: "#d6336c", d: "JavaScript, TypeScript, React, Next.js, React Native, Node.js, Python, Angular, Vite, Tailwind, MySQL, Supabase, Git.", url: "" },
+      { t: "Education", c: "#3d5a3a", d: "BEng in Electronics and Computer Engineering, Nnamdi Azikiwe University, Awka, 2024 to present.", url: "" }
+    ];
+    const $ = s => document.querySelector(s),
+      N = 8,
+      STEP = Math.PI * 2 / N;
+    const wrap = i => ((i % N) + N) % N;
+    let started = false,
+      s = -1.2,
+      goal = -1.2,
+      open = -1,
+      idle = 0;
+    
+    P.forEach((p, i) => { if (i === 8 || i === 9 || i === 7) { const b = document.createElement("button");
+        b.textContent = p.t;
+        b.onclick = () => show(i);
+        $("header").append(b) } });
+    
+    function show(i) {
+      open = i;
+      const u = frames[i].info.u;
+      goal = s + ((((u - s) % N) + N * 1.5) % N - N / 2);
+      $("#guide").classList.remove("on");
+      const p = P[i],
+        a = $(".go");
+      $("#info h2").textContent = p.t;
+      $("#info p").textContent = p.d;
+      a.href = p.url || GH;
+      a.textContent = p.url && p.url !== GH ? "Open project" : "See my GitHub";
+      document.body.classList.add("open");
+    }
+    
+    function hide() { open = -1;
+      document.body.classList.remove("open") }
+    $(".back").onclick = hide;
+    $("#cap button").onclick = () => show(wrap(Math.round(s)));
+    addEventListener("keydown", e => {
+      if (e.key === "Escape") hide();
+      if (open >= 0 || !started) return;
+      if (e.key.startsWith("Arrow")) $("#guide").classList.remove("on");
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") goal = Math.round(goal) + 1;
+      if (e.key === "ArrowLeft" || e.key === "ArrowDown") goal = Math.round(goal) - 1;
+    });
+    
+    const R = 13.8,
+      RI = 7.6,
+      RC = 10,
+      YAW = .38;
+    const hitT = -RC * Math.sin(YAW) + Math.sqrt((RC * Math.sin(YAW)) ** 2 + R * R - RC * RC);
+    const OFF = Math.atan2(hitT * Math.cos(YAW), RC + hitT * Math.sin(YAW));
+    const ren = new THREE.WebGLRenderer({ antialias: true });
+    ren.setPixelRatio(Math.min(devicePixelRatio, 2));
+    ren.setClearColor("#bfbec4");
+    document.body.prepend(ren.domElement);
+    const scene = new THREE.Scene(),
+      cam = new THREE.PerspectiveCamera(60, 1, .1, 100);
+    
+    function tex(w, h, draw) { const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c);
+      t.anisotropy = 8; return t }
+    const basic = o => new THREE.MeshBasicMaterial(o);
+    
+    function mesh(geo, m, to = scene) { const x = new THREE.Mesh(geo, m.isMaterial || Array.isArray(m) ? m : basic(m));
+      to.add(x); return x }
+    const plane = (w, h, m, to, y, z) => { const x = mesh(new THREE.PlaneGeometry(w, h), m, to);
+      x.position.set(0, y, z); return x };
+    const wallTex = tex(4, 256, (g, w, h) => { const l = g.createLinearGradient(0, 0, 0, h);
+      l.addColorStop(0, "#c9c8ce");
+      l.addColorStop(.3, "#f3f2f4");
+      l.addColorStop(.8, "#e6e5e9");
+      l.addColorStop(1, "#cfced3");
+      g.fillStyle = l;
+      g.fillRect(0, 0, w, h) });
+    const cyl = (r, h, y, m) => { const x = mesh(new THREE.CylinderGeometry(r, r, h, 160, 1, true), m);
+      x.position.y = y; return x };
+    const outer = cyl(R, 8, 4, { map: wallTex, side: THREE.BackSide }),
+      inner = cyl(RI, 8, 4, { map: wallTex });
+    cyl(R - .03, .22, .11, { color: "#8f8d94", side: THREE.BackSide });
+    cyl(RI + .03, .22, .11, { color: "#8f8d94" });
+    const concrete = tex(256, 256, g => { g.fillStyle = "#c4c3c9";
+      g.fillRect(0, 0, 256, 256); for (let k = 0; k < 5000; k++) { g.fillStyle = k % 2 ? "#ffffff14" : "#00000012";
+        g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2) } });
+    concrete.wrapS = concrete.wrapT = THREE.RepeatWrapping;
+    concrete.repeat.set(10, 10);
+    const disc = (y, m, rx) => { const x = mesh(new THREE.CircleGeometry(R, 160), m);
+      x.rotation.x = rx;
+      x.position.y = y };
+    disc(0, { map: concrete, transparent: true, opacity: .84 }, -Math.PI / 2);
+    disc(8, { color: "#f4f3f6" }, Math.PI / 2);
+    const light = mesh(new THREE.RingGeometry(10.6, 11, 160), { color: "#ffffff" });
+    light.rotation.x = Math.PI / 2;
+    light.position.y = 7.98;
+    
+    const shadow = tex(128, 160, g => { g.shadowColor = "#0009";
+      g.shadowBlur = 14;
+      g.fillStyle = "#000";
+      g.fillRect(16, 16, 96, 128) });
+    const glow = tex(128, 128, g => { const l = g.createRadialGradient(64, 40, 2, 64, 64, 62);
+      l.addColorStop(0, "#fff");
+      l.addColorStop(1, "#fff0");
+      g.fillStyle = l;
+      g.fillRect(0, 0, 128, 128) });
+    const wood = ["#2e251f", "#1b1511", "#4a3c31", "#120e0b", "#241d18", "#000000"].map(c => basic({ color: c }));
+    
+    function art(g, p, i) {
+      g.fillStyle = p.c;
+      g.fillRect(0, 0, 600, 800);
+      g.fillStyle = "rgba(255,255,255,.16)";
+      for (let k = 0; k < 4; k++) { g.beginPath(); if (i % 2) g.arc(300, 330, 250 - k * 58, 0, 7);
+        else g.rect(70 + k * 50, 90 + k * 65, 460 - k * 100, 480 - k * 130);
+        g.fill() }
+      g.fillStyle = "#fff";
+      g.textAlign = "center";
+      let size = 130;
+      do { g.font = size + "px 'Bebas Neue', Impact";
+        size -= 4 } while (g.measureText(p.t).width > 520);
+      g.fillText(p.t, 300, 710);
+    }
+    
+    function label(p) { return tex(300, 200, g => { g.fillStyle = "#fff";
+        g.fillRect(0, 0, 300, 200);
+        g.fillStyle = "#161618";
+        g.font = "40px 'Bebas Neue', Impact";
+        g.fillText(p.t, 20, 52);
+        g.font = "17px 'DM Sans', sans-serif"; let line = "",
+          y = 84; for (const w of p.d.split(" ")) { if (g.measureText(line + w).width > 260) { g.fillText(line, 20, y);
+            line = "";
+            y += 24 } line += w + " " } g.fillText(line, 20, y) }) }
+    const picks = [],
+      frames = [];
+    document.fonts.ready.then(() => P.forEach((p, i) => {
+      const f = frames[i],
+        t = f.info.t,
+        g = t.image.getContext("2d");
+      art(g, p, i);
+      t.needsUpdate = true;
+      if (p.img) { const im = new Image();
+        im.onload = () => { const k = Math.max(600 / im.width, 800 / im.height);
+          g.drawImage(im, (600 - im.width * k) / 2, (800 - im.height * k) / 2, im.width * k, im.height * k);
+          t.needsUpdate = true };
+        im.src = p.img }
+      const lab = f.info.lab;
+      lab.material.map = label(p);
+      lab.material.needsUpdate = true;
+      const copy = f.clone();
+      copy.scale.y = -1;
+      scene.add(copy);
+    }));
+    P.forEach((p, i) => {
+      const out = i < 8,
+        u = out ? i : (i - 8) * N / 3 + .5,
+        a = -u * STEP,
+        r = out ? R - .12 : RI + .02;
+      const G = new THREE.Group();
+      scene.add(G);
+      G.position.set(r * Math.cos(a), 0, r * Math.sin(a));
+      G.lookAt(out ? 0 : G.position.x * 2, 0, out ? 0 : G.position.z * 2);
+      const t = tex(600, 800, g => art(g, p, i));
+      plane(5, 6, { map: glow, transparent: true, opacity: .75, depthWrite: false }, G, 3.6, .005);
+      plane(3.9, 5, { map: shadow, transparent: true, opacity: .6, depthWrite: false }, G, 2.25, .02);
+      const box = mesh(new THREE.BoxGeometry(2.9, 3.8, .16), wood, G);
+      box.position.set(0, 2.5, .09);
+      plane(2.7, 3.6, { color: "#f7f5f0" }, G, 2.5, .18);
+      const pic = plane(2.3, 3.07, { map: t }, G, 2.5, .2);
+      const lab = plane(.9, .6, { color: "#fff" }, G, 1.5, out ? .08 : .2);
+      lab.position.x = 2.1;
+      box.userData.i = pic.userData.i = lab.userData.i = i;
+      picks.push(box, pic, lab);
+      G.info = { t, u, out, r, lab };
+      frames.push(G);
+    });
+    
+    function resize() {
+      const w = innerWidth,
+        h = innerHeight;
+      ren.setSize(w, h);
+      cam.aspect = w / h;
+      cam.fov = Math.min(92, Math.max(48, 2 * Math.atan(Math.tan(38 * Math.PI / 180) / cam.aspect) * 180 / Math.PI));
+    }
+    addEventListener("resize", resize);
+    resize();
+    
+    const el = ren.domElement,
+      ray = new THREE.Raycaster(),
+      m2 = new THREE.Vector2();
+    let down = null,
+      moved = 0;
+    
+    function pick(e) { m2.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2);
+      ray.setFromCamera(m2, cam); const h = ray.intersectObjects([...picks, inner, outer])[0]; return h && h.object.userData.i }
+    el.onpointerdown = e => { down = [e.clientX, e.clientY];
+      moved = 0;
+      el.setPointerCapture(e.pointerId) };
+    el.onpointermove = e => {
+      if (!down) { el.style.cursor = pick(e) !== undefined ? "pointer" : "grab"; return }
+      const dx = e.clientX - down[0],
+        dy = e.clientY - down[1];
+      down = [e.clientX, e.clientY];
+      moved += Math.abs(dx) + Math.abs(dy);
+      if (open < 0) { if (moved > 8) $("#guide").classList.remove("on");
+        goal -= (dx + dy) / 170;
+        idle = performance.now() }
+    };
+    el.onpointerup = e => { down = null; if (moved < 8) { const i = pick(e); if (i !== undefined) show(i);
+        else hide() } };
+    el.onpointercancel = () => down = null;
+    addEventListener("wheel", e => { if (open < 0 && started) { $("#guide").classList.remove("on");
+        goal += e.deltaY / 160;
+        idle = performance.now() } }, { passive: true });
+    
+    const pos = new THREE.Vector3(),
+      look = new THREE.Vector3(),
+      tp = new THREE.Vector3(),
+      tl = new THREE.Vector3();
+    const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    let shiftX = 0,
+      shiftY = 0,
+      last = performance.now(),
+      first = true;
+    
+    function tick(now) {
+      const k = still || first ? 1 : 1 - Math.exp(-(now - last) / 160);
+      last = now;
+      first = false;
+      if (started && !down && now - idle > 220) goal += (Math.round(goal) - goal) * .12;
+      s += (goal - s) * k;
+      const w = innerWidth,
+        h = innerHeight,
+        narrow = w <= 760;
+      if (open < 0) {
+        const th = -s * STEP + OFF,
+          c = Math.cos(th),
+          n = Math.sin(th);
+        tp.set(RC * c, 2.4 + (still ? 0 : Math.sin(s * Math.PI * 6) * .035), RC * n);
+        const cy = Math.cos(YAW),
+          sy = Math.sin(YAW);
+        tl.set(tp.x + (n * cy + c * sy) * 6, 2.3, tp.z + (-c * cy + n * sy) * 6);
+      } else {
+        const F = frames[open],
+          f = F.position,
+          frac = narrow ? .36 : .64;
+        const d = Math.min(5.5, 3.8 / (frac * 2 * Math.tan(cam.fov * Math.PI / 360)));
+        const r = F.info.out ? F.info.r - d : F.info.r + d,
+          a = Math.atan2(f.z, f.x);
+        tp.set(r * Math.cos(a), 2.5, r * Math.sin(a));
+        tl.set(f.x, 2.5, f.z);
+      }
+      pos.lerp(tp, k);
+      look.lerp(tl, k);
+      cam.position.copy(pos);
+      cam.lookAt(look);
+      shiftX += ((open >= 0 && !narrow ? w * .2 : 0) - shiftX) * k;
+      shiftY += ((open >= 0 && narrow ? h * .22 : 0) - shiftY) * k;
+      cam.setViewOffset(w, h, shiftX, shiftY, w, h);
+      $("#cap h1").textContent = P[wrap(Math.round(s))].t;
+      ren.render(scene, cam);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    $("#guide span").textContent = matchMedia("(pointer:coarse)").matches ? "Swipe to walk" : "Scroll to walk";
+    $("#enter").onclick = () => { started = true;
+      goal = 0;
+      $("#intro").classList.add("gone");
+      setTimeout(() => $("#guide").classList.add("on"), 900) };
+  </script>
+</body>
+
+</html>
